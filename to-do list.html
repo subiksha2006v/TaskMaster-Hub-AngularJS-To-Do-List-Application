@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="taskMasterApp">
+<head>
+    <meta charset="UTF-8">
+    <title>TaskMaster Hub - To Do List</title>
+
+    <!-- AngularJS CDN -->
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            margin-top: 50px;
+        }
+
+        .container {
+            width: 450px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        input[type="text"] {
+            width: 70%;
+            padding: 8px;
+            margin-right: 5px;
+        }
+
+        button {
+            padding: 6px 10px;
+            margin: 3px;
+            cursor: pointer;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .filters {
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+
+<body ng-controller="TaskController">
+
+<div class="container">
+    <h2>TaskMaster Hub</h2>
+
+    <!-- Add Task -->
+    <input type="text" ng-model="newTask" placeholder="Enter new task">
+    <button ng-click="addTask()">Add</button>
+
+    <!-- Filters -->
+    <div class="filters">
+        <button ng-click="filterStatus = ''">All</button>
+        <button ng-click="filterStatus = false">Pending</button>
+        <button ng-click="filterStatus = true">Completed</button>
+    </div>
+
+    <!-- Task List -->
+    <div class="task-item" 
+         ng-repeat="task in tasks | filter:{completed: filterStatus}">
+
+        <div>
+            <input type="checkbox" ng-model="task.completed">
+            
+            <span ng-class="{'completed': task.completed}" 
+                  ng-dblclick="editTask(task)">
+                {{task.title}}
+            </span>
+
+            <!-- Edit Mode -->
+            <input type="text" ng-model="task.title"
+                   ng-show="task.editing"
+                   ng-blur="doneEditing(task)"
+                   ng-keypress="($event.which === 13) && doneEditing(task)">
+        </div>
+
+        <button ng-click="deleteTask($index)">Delete</button>
+    </div>
+
+</div>
+
+<script>
+    // Module
+    var app = angular.module("taskMasterApp", []);
+
+    // Controller
+    app.controller("TaskController", function($scope) {
+
+        // Task list array
+        $scope.tasks = [];
+
+        $scope.newTask = "";
+        $scope.filterStatus = "";
+
+        // Add Task
+        $scope.addTask = function() {
+            if ($scope.newTask.trim() !== "") {
+                $scope.tasks.push({
+                    title: $scope.newTask,
+                    completed: false,
+                    editing: false
+                });
+                $scope.newTask = "";
+            }
+        };
+
+        // Delete Task
+        $scope.deleteTask = function(index) {
+            $scope.tasks.splice(index, 1);
+        };
+
+        // Edit Task
+        $scope.editTask = function(task) {
+            task.editing = true;
+        };
+
+        // Done Editing
+        $scope.doneEditing = function(task) {
+            task.editing = false;
+        };
+
+    });
+</script>
+
+</body>
+</html>
